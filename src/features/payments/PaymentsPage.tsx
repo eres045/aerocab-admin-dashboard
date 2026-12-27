@@ -1,20 +1,30 @@
 import { Download } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { useToast } from '../../context/ToastContext';
-import { TRANSACTIONS_DATA } from '../../data/payments';
+import { adminApi } from '../../services/adminApi';
+import { Transaction } from '../../types/payment';
 import { exportToCsv } from '../../utils/exportCsv';
 import { PaymentSummaryRow } from './PaymentSummaryRow';
 import { TransactionsTable } from './TransactionsTable';
 
 export function PaymentsPage() {
   const { showToast } = useToast();
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  useEffect(() => {
+    adminApi
+      .getPayments()
+      .then((res) => setTransactions(res.transactions))
+      .catch(() => {});
+  }, []);
 
   const handleExport = () => {
-    if (TRANSACTIONS_DATA.length === 0) {
+    if (transactions.length === 0) {
       showToast('No transactions to export yet', 'info');
       return;
     }
-    exportToCsv('aerocab-transactions.csv', TRANSACTIONS_DATA);
+    exportToCsv('aerocab-transactions.csv', transactions);
     showToast('Exported transactions CSV');
   };
 
@@ -22,7 +32,7 @@ export function PaymentsPage() {
     <div>
       <PageHeader
         title="Payments"
-        subtitle="Track ride settlements, UPI/Cash collections, commissions, and payouts."
+        subtitle="Live ride settlements, UPI/Cash collections, commissions, and payouts."
         action={
           <button
             type="button"
@@ -35,7 +45,7 @@ export function PaymentsPage() {
         }
       />
       <PaymentSummaryRow />
-      <TransactionsTable transactions={TRANSACTIONS_DATA} />
+      <TransactionsTable transactions={transactions} />
     </div>
   );
 }

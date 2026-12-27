@@ -1,8 +1,8 @@
 import { Download } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { useToast } from '../../context/ToastContext';
-import { USERS_DATA } from '../../data/users';
+import { adminApi } from '../../services/adminApi';
 import { PlatformUser } from '../../types/user';
 import { exportToCsv } from '../../utils/exportCsv';
 import { UserDetailDrawer } from './UserDetailDrawer';
@@ -13,19 +13,36 @@ interface UsersPageProps {
 }
 
 export function UsersPage({ searchQuery }: UsersPageProps) {
+  const [users, setUsers] = useState<PlatformUser[]>([]);
   const [selectedUser, setSelectedUser] = useState<PlatformUser | null>(null);
   const { showToast } = useToast();
 
+  useEffect(() => {
+    adminApi
+      .getUsers()
+      .then((res) =>
+        setUsers(
+          res.users.map((u) => ({
+            ...u,
+            initials: u.name.split(' ').map((s) => s[0]).join('').slice(0, 2).toUpperCase(),
+            joinedDate: u.joinedDate || 'Today',
+            avatarColor: u.avatarColor || 'from-pink-500 to-rose-500',
+          }))
+        )
+      )
+      .catch(() => {});
+  }, []);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return USERS_DATA;
-    return USERS_DATA.filter(
+    if (!q) return users;
+    return users.filter(
       (u) =>
         u.name.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         u.phone.includes(q)
     );
-  }, [searchQuery]);
+  }, [users, searchQuery]);
 
   const handleExport = () => {
     if (filtered.length === 0) {
@@ -40,7 +57,7 @@ export function UsersPage({ searchQuery }: UsersPageProps) {
     <div>
       <PageHeader
         title="Users"
-        subtitle="View passenger accounts, ride activity, spending, and account status."
+        subtitle="Live passenger accounts, ride activity, spending, and account status."
         action={
           <button
             type="button"

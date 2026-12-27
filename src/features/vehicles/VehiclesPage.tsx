@@ -1,7 +1,8 @@
 import { Plus } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { VEHICLES_DATA } from '../../data/vehicles';
+import { adminApi } from '../../services/adminApi';
+import { Vehicle } from '../../types/vehicle';
 import { VehicleCard } from './VehicleCard';
 
 interface VehiclesPageProps {
@@ -13,17 +14,26 @@ export function VehiclesPage({
   searchQuery,
   onOpenAddVehicle,
 }: VehiclesPageProps) {
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+
+  useEffect(() => {
+    adminApi
+      .getVehicles()
+      .then((res) => setVehicles(res.vehicles))
+      .catch(() => {});
+  }, []);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return VEHICLES_DATA;
-    return VEHICLES_DATA.filter(
+    if (!q) return vehicles;
+    return vehicles.filter(
       (v) =>
         v.brand.toLowerCase().includes(q) ||
         v.model.toLowerCase().includes(q) ||
         v.plateNumber.toLowerCase().includes(q) ||
         v.driverName.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [vehicles, searchQuery]);
 
   return (
     <div>
@@ -46,7 +56,7 @@ export function VehiclesPage({
         <div className="glass-card flex flex-col items-center justify-center py-14 text-center">
           <p className="text-sm font-semibold text-white">No vehicles registered yet</p>
           <p className="mt-1 text-xs text-slate-400">
-            Click &quot;Add Vehicle&quot; or connect the backend API to populate your fleet.
+            Click &quot;Add Vehicle&quot; to register a vehicle directly in the backend.
           </p>
         </div>
       ) : (

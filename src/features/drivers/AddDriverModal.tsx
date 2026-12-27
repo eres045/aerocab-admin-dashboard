@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
+import { useToast } from '../../context/ToastContext';
+import { adminApi } from '../../services/adminApi';
 
 interface AddDriverModalProps {
   isOpen: boolean;
@@ -7,22 +9,33 @@ interface AddDriverModalProps {
 }
 
 export function AddDriverModal({ isOpen, onClose }: AddDriverModalProps) {
+  const { showToast } = useToast();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [vehicleType, setVehicleType] = useState('Cab');
+  const [vehicleType, setVehicleType] = useState<'Cab' | 'Auto' | 'Bike'>('Cab');
   const [plate, setPlate] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => {
-      setSaved(false);
+    setLoading(true);
+    try {
+      const res = await adminApi.createDriver({
+        name,
+        phone,
+        vehicleType,
+        plateNumber: plate,
+      });
+      showToast(`Driver ${res.driver.name} added to backend`);
       setName('');
       setPhone('');
       setPlate('');
       onClose();
-    }, 850);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to add driver', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -30,7 +43,7 @@ export function AddDriverModal({ isOpen, onClose }: AddDriverModalProps) {
       isOpen={isOpen}
       onClose={onClose}
       title="Add New Driver"
-      subtitle="Onboard a partner driver into Aero Rider (UI preview)"
+      subtitle="Onboard a partner driver into Aero Rider (saved live to backend)"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -64,7 +77,7 @@ export function AddDriverModal({ isOpen, onClose }: AddDriverModalProps) {
             </label>
             <select
               value={vehicleType}
-              onChange={(e) => setVehicleType(e.target.value)}
+              onChange={(e) => setVehicleType(e.target.value as 'Cab' | 'Auto' | 'Bike')}
               className="h-10 w-full rounded-xl border border-subtle bg-obsidian-900 px-3 text-sm text-white outline-none focus:border-violet-500/60"
             >
               <option value="Cab">Aero Cab</option>
@@ -95,9 +108,10 @@ export function AddDriverModal({ isOpen, onClose }: AddDriverModalProps) {
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple"
+            disabled={loading}
+            className="rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple disabled:opacity-60"
           >
-            {saved ? 'Driver Added ✓' : 'Add Driver'}
+            {loading ? 'Saving...' : 'Add Driver'}
           </button>
         </div>
       </form>

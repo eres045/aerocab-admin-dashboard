@@ -1,7 +1,7 @@
 import { UserPlus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { DRIVERS_DATA } from '../../data/drivers';
+import { adminApi } from '../../services/adminApi';
 import { Driver } from '../../types/driver';
 import { DriverCard } from './DriverCard';
 import { DriverDetailDrawer } from './DriverDetailDrawer';
@@ -13,18 +13,38 @@ interface DriversPageProps {
 }
 
 export function DriversPage({ searchQuery, onOpenAddDriver }: DriversPageProps) {
+  const [drivers, setDrivers] = useState<Driver[]>([]);
   const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
+
+  const load = useCallback(() => {
+    adminApi
+      .getDrivers()
+      .then((res) =>
+        setDrivers(
+          res.drivers.map((d) => ({
+            ...d,
+            initials: d.name.split(' ').map((s) => s[0]).join('').slice(0, 2).toUpperCase(),
+            avatarColor: d.avatarColor || 'from-violet-500 to-indigo-600',
+          }))
+        )
+      )
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return DRIVERS_DATA;
-    return DRIVERS_DATA.filter(
+    if (!q) return drivers;
+    return drivers.filter(
       (d) =>
         d.name.toLowerCase().includes(q) ||
         d.plateNumber.toLowerCase().includes(q) ||
         d.phone.includes(q)
     );
-  }, [searchQuery]);
+  }, [drivers, searchQuery]);
 
   return (
     <div>
@@ -44,17 +64,17 @@ export function DriversPage({ searchQuery, onOpenAddDriver }: DriversPageProps) 
       />
 
       <DriverStatsBar
-        total={DRIVERS_DATA.length}
-        online={DRIVERS_DATA.filter((d) => d.status === 'Online').length}
-        onTrip={DRIVERS_DATA.filter((d) => d.status === 'On Trip').length}
-        pendingKyc={DRIVERS_DATA.filter((d) => d.status === 'Pending KYC').length}
+        total={drivers.length}
+        online={drivers.filter((d) => d.status === 'Online').length}
+        onTrip={drivers.filter((d) => d.status === 'On Trip').length}
+        pendingKyc={drivers.filter((d) => d.status === 'Pending KYC').length}
       />
 
       {filtered.length === 0 ? (
         <div className="glass-card flex flex-col items-center justify-center py-14 text-center">
           <p className="text-sm font-semibold text-white">No drivers onboarded yet</p>
           <p className="mt-1 text-xs text-slate-400">
-            Click &quot;Add Driver&quot; or connect the backend API to display partner drivers.
+            Click &quot;Add Driver&quot; to onboard a partner directly to the live backend.
           </p>
         </div>
       ) : (
@@ -71,7 +91,10 @@ export function DriversPage({ searchQuery, onOpenAddDriver }: DriversPageProps) 
 
       <DriverDetailDrawer
         driver={selectedDriver}
-        onClose={() => setSelectedDriver(null)}
+        onClose={() => {
+          setSelectedDriver(null);
+          load();
+        }}
       />
     </div>
   );

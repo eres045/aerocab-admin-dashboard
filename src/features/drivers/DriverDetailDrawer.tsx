@@ -4,6 +4,7 @@ import { Avatar } from '../../components/ui/Avatar';
 import { Drawer } from '../../components/ui/Drawer';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { useToast } from '../../context/ToastContext';
+import { adminApi } from '../../services/adminApi';
 import { Driver } from '../../types/driver';
 
 interface DriverDetailDrawerProps {
@@ -24,6 +25,25 @@ export function DriverDetailDrawer({
 }: DriverDetailDrawerProps) {
   const { showToast } = useToast();
   const [rejectReason, setRejectReason] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const handleDecision = async (decision: 'approved' | 'rejected') => {
+    if (!driver) return;
+    setBusy(true);
+    try {
+      await adminApi.reviewDriverKyc(driver.id, decision, rejectReason || undefined);
+      showToast(
+        `KYC ${decision} for ${driver.name}`,
+        decision === 'approved' ? 'success' : 'error'
+      );
+      setRejectReason('');
+      onClose();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'KYC update failed', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Drawer
@@ -50,7 +70,7 @@ export function DriverDetailDrawer({
                   {driver.name}
                 </div>
                 <div className="text-[11px] text-slate-400">{driver.phone}</div>
-                <div className="text-[11px] text-slate-400">{driver.email}</div>
+                <div className="text-[11px] text-slate-400">{driver.email || '—'}</div>
               </div>
             </div>
             <StatusBadge status={driver.status} />
@@ -114,19 +134,18 @@ export function DriverDetailDrawer({
           <div className="flex gap-2.5 border-t border-subtle pt-4">
             <button
               type="button"
-              onClick={() => {
-                showToast(`KYC rejected for ${driver.name}`, 'error');
-                setRejectReason('');
-              }}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 py-2.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/25"
+              disabled={busy}
+              onClick={() => handleDecision('rejected')}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 py-2.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/25 disabled:opacity-60"
             >
               <XCircle className="h-3.5 w-3.5" />
               Reject KYC
             </button>
             <button
               type="button"
-              onClick={() => showToast(`KYC approved for ${driver.name}`)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] py-2.5 text-xs font-semibold text-white shadow-glow-purple"
+              disabled={busy}
+              onClick={() => handleDecision('approved')}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] py-2.5 text-xs font-semibold text-white shadow-glow-purple disabled:opacity-60"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Approve KYC

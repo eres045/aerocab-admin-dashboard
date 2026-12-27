@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
+import { useToast } from '../../context/ToastContext';
+import { adminApi } from '../../services/adminApi';
 
 interface AddVehicleModalProps {
   isOpen: boolean;
@@ -7,23 +9,35 @@ interface AddVehicleModalProps {
 }
 
 export function AddVehicleModal({ isOpen, onClose }: AddVehicleModalProps) {
+  const { showToast } = useToast();
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [plate, setPlate] = useState('');
-  const [type, setType] = useState('Cab');
-  const [fuel, setFuel] = useState('EV');
-  const [saved, setSaved] = useState(false);
+  const [type, setType] = useState<'Cab' | 'Auto' | 'Bike'>('Cab');
+  const [fuel, setFuel] = useState<'EV' | 'CNG' | 'Petrol'>('EV');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => {
-      setSaved(false);
+    setLoading(true);
+    try {
+      const res = await adminApi.createVehicle({
+        brand,
+        model,
+        type,
+        plateNumber: plate,
+        fuelType: fuel,
+      });
+      showToast(`Vehicle ${res.vehicle.plateNumber} added to backend`);
       setBrand('');
       setModel('');
       setPlate('');
       onClose();
-    }, 850);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to add vehicle', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -31,7 +45,7 @@ export function AddVehicleModal({ isOpen, onClose }: AddVehicleModalProps) {
       isOpen={isOpen}
       onClose={onClose}
       title="Add Fleet Vehicle"
-      subtitle="Register a cab, auto, or bike to the AeroCab fleet (UI preview)"
+      subtitle="Register a cab, auto, or bike to the AeroCab fleet (live API)"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -79,7 +93,7 @@ export function AddVehicleModal({ isOpen, onClose }: AddVehicleModalProps) {
             </label>
             <select
               value={type}
-              onChange={(e) => setType(e.target.value)}
+              onChange={(e) => setType(e.target.value as 'Cab' | 'Auto' | 'Bike')}
               className="h-10 w-full rounded-xl border border-subtle bg-obsidian-900 px-3 text-sm text-white outline-none focus:border-violet-500/60"
             >
               <option value="Cab">Cab</option>
@@ -93,7 +107,7 @@ export function AddVehicleModal({ isOpen, onClose }: AddVehicleModalProps) {
             </label>
             <select
               value={fuel}
-              onChange={(e) => setFuel(e.target.value)}
+              onChange={(e) => setFuel(e.target.value as 'EV' | 'CNG' | 'Petrol')}
               className="h-10 w-full rounded-xl border border-subtle bg-obsidian-900 px-3 text-sm text-white outline-none focus:border-violet-500/60"
             >
               <option value="EV">EV</option>
@@ -112,9 +126,10 @@ export function AddVehicleModal({ isOpen, onClose }: AddVehicleModalProps) {
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple"
+            disabled={loading}
+            className="rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple disabled:opacity-60"
           >
-            {saved ? 'Vehicle Added ✓' : 'Add Vehicle'}
+            {loading ? 'Saving...' : 'Add Vehicle'}
           </button>
         </div>
       </form>

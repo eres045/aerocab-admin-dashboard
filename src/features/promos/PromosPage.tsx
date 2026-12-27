@@ -1,25 +1,57 @@
 import { Plus, Tag } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { useToast } from '../../context/ToastContext';
+import { adminApi } from '../../services/adminApi';
 import { PromoCode } from '../../types/promo';
 import { CreatePromoModal } from './CreatePromoModal';
 import { PromoCard } from './PromoCard';
 
 export function PromosPage() {
+  const { showToast } = useToast();
   const [promos, setPromos] = useState<PromoCode[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const togglePromo = (id: string) => {
-    setPromos((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, active: !p.active } : p))
-    );
+  const load = useCallback(() => {
+    adminApi
+      .getPromos()
+      .then((res) => setPromos(res.promos))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const togglePromo = async (id: string) => {
+    try {
+      const res = await adminApi.togglePromo(id);
+      setPromos((prev) => prev.map((p) => (p.id === id ? res.promo : p)));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to toggle promo', 'error');
+    }
+  };
+
+  const handleCreate = async (promo: PromoCode) => {
+    try {
+      const res = await adminApi.createPromo({
+        code: promo.code,
+        discountType: promo.discountType,
+        value: promo.value,
+        maxCap: promo.maxCap,
+        expiresAt: promo.expiresAt,
+      });
+      setPromos((prev) => [res.promo, ...prev]);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save promo', 'error');
+    }
   };
 
   return (
     <div>
       <PageHeader
         title="Promos & Coupons"
-        subtitle="Create and manage discount codes for Aero Cab, Auto, and Bike rides."
+        subtitle="Create and manage discount codes live via the backend API."
         action={
           <button
             type="button"
@@ -53,7 +85,7 @@ export function PromosPage() {
       <CreatePromoModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        onCreate={(p) => setPromos((prev) => [p, ...prev])}
+        onCreate={handleCreate}
       />
     </div>
   );

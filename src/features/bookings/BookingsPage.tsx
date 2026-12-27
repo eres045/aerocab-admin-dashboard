@@ -1,8 +1,8 @@
 import { Download } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { useToast } from '../../context/ToastContext';
-import { BOOKINGS_DATA } from '../../data/bookings';
+import { adminApi, ApiRide } from '../../services/adminApi';
 import { Booking } from '../../types/ride';
 import { exportToCsv } from '../../utils/exportCsv';
 import { BookingDetailDrawer } from './BookingDetailDrawer';
@@ -13,14 +13,38 @@ interface BookingsPageProps {
   searchQuery: string;
 }
 
+function mapRide(r: ApiRide): Booking {
+  return {
+    id: r.id,
+    timeAgo: new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    riderName: r.riderName,
+    driverName: r.driverName ?? 'Unassigned',
+    pickup: r.pickup,
+    drop: r.drop,
+    fare: r.fare,
+    vehicleType: r.vehicleType,
+    paymentMethod: r.paymentMethod,
+    status: r.status,
+    date: r.createdAt.slice(0, 10),
+  };
+}
+
 export function BookingsPage({ searchQuery }: BookingsPageProps) {
   const [activeStatus, setActiveStatus] = useState('All');
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const { showToast } = useToast();
 
+  useEffect(() => {
+    adminApi
+      .getBookings()
+      .then((res) => setBookings(res.bookings.map(mapRide)))
+      .catch(() => {});
+  }, []);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return BOOKINGS_DATA.filter((b) => {
+    return bookings.filter((b) => {
       const matchesStatus = activeStatus === 'All' || b.status === activeStatus;
       const matchesQuery =
         !q ||
@@ -31,7 +55,7 @@ export function BookingsPage({ searchQuery }: BookingsPageProps) {
         b.drop.toLowerCase().includes(q);
       return matchesStatus && matchesQuery;
     });
-  }, [activeStatus, searchQuery]);
+  }, [activeStatus, bookings, searchQuery]);
 
   const handleExport = () => {
     if (filtered.length === 0) {
@@ -46,7 +70,7 @@ export function BookingsPage({ searchQuery }: BookingsPageProps) {
     <div>
       <PageHeader
         title="Bookings"
-        subtitle="Track all Aero Cab, Auto, and Bike bookings across the platform."
+        subtitle="Live Aero Cab, Auto, and Bike bookings from the backend API."
         action={
           <button
             type="button"

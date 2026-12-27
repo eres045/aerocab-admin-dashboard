@@ -4,6 +4,9 @@ import {
   useContext,
   useState,
 } from 'react';
+import { adminApi } from '../services/adminApi';
+import { getStoredToken, setStoredToken } from '../services/apiClient';
+import { disconnectAdminSocket } from '../services/socketClient';
 
 interface AdminSession {
   name: string;
@@ -14,7 +17,7 @@ interface AdminSession {
 interface AuthContextValue {
   isAuthenticated: boolean;
   admin: AdminSession;
-  login: (email: string) => void;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -41,14 +44,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    return Boolean(window.localStorage.getItem(AUTH_KEY));
+    return Boolean(getStoredToken() && window.localStorage.getItem(AUTH_KEY));
   });
 
-  const login = (email: string) => {
+  const login = async (email: string, password: string) => {
+    const res = await adminApi.login(email.trim(), password);
+    setStoredToken(res.token);
     const session: AdminSession = {
-      name: 'Admin',
-      email: email.trim() || DEFAULT_ADMIN.email,
-      role: 'Super Admin',
+      name: res.admin.name,
+      email: res.admin.email,
+      role: res.admin.role,
     };
     setAdmin(session);
     setIsAuthenticated(true);
@@ -57,6 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setIsAuthenticated(false);
+    setStoredToken(null);
+    disconnectAdminSocket();
     window.localStorage.removeItem(AUTH_KEY);
   };
 

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lock, Mail, Moon, Sun } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -13,27 +13,29 @@ export function LoginPage() {
   const [email, setEmail] = useState('admin@aerocab.app');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes('@')) {
       setError('Enter a valid email address.');
       return;
     }
-    if (password.length < 4) {
-      setError('Enter a password (min 4 characters for preview).');
+    if (!password) {
+      setError('Enter your admin password.');
       return;
     }
     setError('');
-    login(email);
-    showToast('Signed in to AeroCab Admin Panel');
-  };
-
-  const handlePreviewEnter = () => {
-    login('admin@aerocab.app');
-    showToast('Entered dashboard preview', 'info');
+    setLoading(true);
+    try {
+      await login(email, password);
+      showToast('Signed in to AeroCab Admin Panel');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -62,7 +64,7 @@ export function LoginPage() {
             Admin Panel Sign In
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Manage live dispatch, bookings, drivers, and platform settings.
+            Connected live to AeroCab API (JWT authentication).
           </p>
         </div>
 
@@ -75,6 +77,7 @@ export function LoginPage() {
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@aerocab.app"
@@ -91,6 +94,7 @@ export function LoginPage() {
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type={showPassword ? 'text' : 'password'}
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -111,19 +115,6 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs">
-            <label className="flex cursor-pointer items-center gap-2 text-slate-400">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-violet-500"
-              />
-              Remember me
-            </label>
-            <span className="text-violet-300">Preview mode auth</span>
-          </div>
-
           {error && (
             <p className="rounded-lg border border-rose-500/25 bg-rose-500/15 px-3 py-2 text-xs text-rose-400">
               {error}
@@ -132,21 +123,13 @@ export function LoginPage() {
 
           <button
             type="submit"
-            className="h-11 w-full rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] text-sm font-semibold text-white shadow-glow-purple transition-opacity hover:opacity-95"
+            disabled={loading}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] text-sm font-semibold text-white shadow-glow-purple transition-opacity hover:opacity-95 disabled:opacity-60"
           >
-            Sign In
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="mt-4 border-t border-subtle pt-4">
-          <button
-            type="button"
-            onClick={handlePreviewEnter}
-            className="h-10 w-full rounded-xl border border-subtle bg-white/[0.04] text-xs font-semibold text-slate-200 transition-colors hover:border-violet-500/40 hover:text-white"
-          >
-            Continue to Dashboard (Frontend Preview)
-          </button>
-        </div>
       </div>
     </div>
   );
