@@ -34,7 +34,7 @@ export function DashboardLayout({
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           onOpenMobileMenu={() => setSidebarOpen(true)}
-          onOpenNotifications={() => onSelectPage('dispatch')}
+          onNavigate={onSelectPage}
         />
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
