@@ -12,7 +12,8 @@ interface LiveMapCardProps {
   className?: string;
 }
 
-const DEFAULT_CENTER = { lat: 12.9716, lng: 77.5946 };
+const DEFAULT_CENTER = { lat: 12.9719, lng: 77.6101 };
+const DEFAULT_ZOOM = 15;
 
 export function LiveMapCard({
   rides,
@@ -54,8 +55,12 @@ export function LiveMapCard({
         if (cancelled || !containerRef.current) return;
         const map = new g.maps.Map(containerRef.current, {
           center: DEFAULT_CENTER,
-          zoom: 12,
+          zoom: DEFAULT_ZOOM,
+          maxZoom: 20,
+          minZoom: 5,
           disableDefaultUI: true,
+          gestureHandling: 'greedy',
+          clickableIcons: false,
           styles: isDark ? DARK_MAP_STYLES : LIGHT_MAP_STYLES,
           backgroundColor: isDark ? '#0b1020' : '#f1f4fb',
         });
@@ -116,14 +121,14 @@ export function LiveMapCard({
 
   const handleZoom = (delta: number) => {
     if (!mapRef.current) return;
-    const current = mapRef.current.getZoom() ?? 12;
-    mapRef.current.setZoom(Math.min(18, Math.max(4, current + delta)));
+    const current = mapRef.current.getZoom() ?? DEFAULT_ZOOM;
+    mapRef.current.setZoom(Math.min(20, Math.max(5, current + delta)));
   };
 
   const handleReset = () => {
     if (!mapRef.current) return;
     mapRef.current.panTo(DEFAULT_CENTER);
-    mapRef.current.setZoom(12);
+    mapRef.current.setZoom(DEFAULT_ZOOM);
   };
 
   return (
@@ -169,7 +174,7 @@ export function LiveMapCard({
       )}
 
       {status === 'ready' && rides.length === 0 && (
-        <div className="pointer-events-none absolute bottom-3.5 left-3.5 z-20 rounded-xl border border-subtle bg-obsidian-900/90 px-3 py-1.5 text-[11px] font-medium text-slate-300 shadow-lg backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-7 left-3.5 z-20 rounded-xl border border-subtle bg-obsidian-900/90 px-3 py-1.5 text-[11px] font-medium text-slate-300 shadow-lg backdrop-blur-md">
           No active vehicles reporting GPS yet
         </div>
       )}
