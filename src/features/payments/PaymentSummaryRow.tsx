@@ -1,9 +1,9 @@
 export function PaymentSummaryRow() {
   const cards = [
-    { label: 'Gross Revenue (Today)', value: '₹6,80,420', accent: 'text-emerald-400' },
-    { label: 'Platform Commission (15%)', value: '₹1,02,063', accent: 'text-violet-300' },
-    { label: 'Pending Driver Payouts', value: '₹48,200', accent: 'text-amber-400' },
-    { label: 'Refunds Issued', value: '₹1,450', accent: 'text-rose-400' },
+    { label: 'Gross Revenue (Today)', value: '₹0', accent: 'text-emerald-400' },
+    { label: 'Platform Commission (15%)', value: '₹0', accent: 'text-violet-300' },
+    { label: 'Pending Driver Payouts', value: '₹0', accent: 'text-amber-400' },
+    { label: 'Refunds Issued', value: '₹0', accent: 'text-rose-400' },
   ];
 
   return (

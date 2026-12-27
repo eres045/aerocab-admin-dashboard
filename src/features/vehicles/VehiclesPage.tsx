@@ -42,11 +42,20 @@ export function VehiclesPage({
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((vehicle) => (
-          <VehicleCard key={vehicle.id} vehicle={vehicle} />
-        ))}
-      </div>
+      {filtered.length === 0 ? (
+        <div className="glass-card flex flex-col items-center justify-center py-14 text-center">
+          <p className="text-sm font-semibold text-white">No vehicles registered yet</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Click &quot;Add Vehicle&quot; or connect the backend API to populate your fleet.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((vehicle) => (
+            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -18,6 +18,11 @@ export function PeakHoursChart() {
         Average ride requests by time of day
       </p>
 
+      {PEAK_HOURS_DATA.length === 0 ? (
+        <div className="flex h-64 w-full items-center justify-center rounded-xl border border-dashed border-subtle text-center text-xs text-slate-400">
+          No demand hour data yet.
+        </div>
+      ) : (
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
@@ -52,6 +57,7 @@ export function PeakHoursChart() {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      )}
     </div>
   );
 }

@@ -25,11 +25,20 @@ export function RecentBookingsCard({
         onAction={onViewAll}
       />
 
-      <div className="space-y-2">
-        {bookings.slice(0, 4).map((booking) => (
-          <RecentBookingRow key={booking.id} booking={booking} />
-        ))}
-      </div>
+      {bookings.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-subtle py-10 text-center">
+          <p className="text-sm font-medium text-white">No bookings yet</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Recent ride bookings will populate here.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {bookings.slice(0, 4).map((booking) => (
+            <RecentBookingRow key={booking.id} booking={booking} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -23,7 +23,14 @@ export function BookingsTable({ bookings }: BookingsTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.04]">
-            {bookings.map((b) => (
+            {bookings.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="px-5 py-12 text-center text-sm text-slate-400">
+                  No bookings found yet. Data will appear here once connected to the backend.
+                </td>
+              </tr>
+            ) : (
+            bookings.map((b) => (
               <tr
                 key={b.id}
                 className="transition-colors hover:bg-white/[0.03]"
@@ -50,7 +57,8 @@ export function BookingsTable({ bookings }: BookingsTableProps) {
                   <StatusBadge status={b.status} />
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

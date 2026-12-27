@@ -46,11 +46,20 @@ export function DriversPage({ searchQuery, onOpenAddDriver }: DriversPageProps) 
         pendingKyc={DRIVERS_DATA.filter((d) => d.status === 'Pending KYC').length}
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((driver) => (
-          <DriverCard key={driver.id} driver={driver} />
-        ))}
-      </div>
+      {filtered.length === 0 ? (
+        <div className="glass-card flex flex-col items-center justify-center py-14 text-center">
+          <p className="text-sm font-semibold text-white">No drivers onboarded yet</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Click &quot;Add Driver&quot; or connect the backend API to display partner drivers.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((driver) => (
+            <DriverCard key={driver.id} driver={driver} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -22,7 +22,14 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.04]">
-            {transactions.map((t) => (
+            {transactions.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-5 py-12 text-center text-sm text-slate-400">
+                  No transactions yet. Settlements and payouts will appear here once live.
+                </td>
+              </tr>
+            ) : (
+            transactions.map((t) => (
               <tr key={t.id} className="transition-colors hover:bg-white/[0.03]">
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-white">{t.id}</div>
@@ -44,7 +51,8 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                   <StatusBadge status={t.status} />
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

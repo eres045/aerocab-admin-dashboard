@@ -7,6 +7,13 @@ interface KpiSparklineProps {
 }
 
 export function KpiSparkline({ data, color, gradientId }: KpiSparklineProps) {
+  if (data.length === 0) {
+    return (
+      <div className="flex h-11 w-20 shrink-0 items-end sm:w-[86px]">
+        <div className="h-0.5 w-full rounded-full bg-slate-400/25" />
+      </div>
+    );
+  }
   const chartData = data.map((value, idx) => ({ idx, value }));
 
   return (

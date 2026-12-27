@@ -24,7 +24,14 @@ export function UsersTable({ users }: UsersTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.04]">
-            {users.map((u) => (
+            {users.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-5 py-12 text-center text-sm text-slate-400">
+                  No users found yet. Passenger accounts will appear here once connected to the backend.
+                </td>
+              </tr>
+            ) : (
+            users.map((u) => (
               <tr key={u.id} className="transition-colors hover:bg-white/[0.03]">
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
@@ -58,7 +65,8 @@ export function UsersTable({ users }: UsersTableProps) {
                   <StatusBadge status={u.status} />
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

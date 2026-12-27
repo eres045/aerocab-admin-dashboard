@@ -5,7 +5,7 @@ import { LiveRide } from '../../types/ride';
 
 interface DispatchQueueListProps {
   rides: LiveRide[];
-  selectedRideId: string;
+  selectedRideId: string | null;
   onSelectRide: (ride: LiveRide) => void;
 }
 
@@ -19,6 +19,14 @@ export function DispatchQueueList({
       <h2 className="mb-4 text-[15px] font-semibold text-white">
         Active Dispatch Queue ({rides.length})
       </h2>
+      {rides.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-subtle py-16 text-center">
+          <p className="text-sm font-medium text-white">Queue is empty</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Live ride requests will appear here once backend dispatch is connected.
+          </p>
+        </div>
+      ) : (
       <div className="space-y-2.5">
         {rides.map((ride) => {
           const active = ride.id === selectedRideId;
@@ -82,6 +90,7 @@ export function DispatchQueueList({
           );
         })}
       </div>
+      )}
     </div>
   );
 }

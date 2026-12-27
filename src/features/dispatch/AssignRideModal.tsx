@@ -11,7 +11,7 @@ export function AssignRideModal({ isOpen, onClose }: AssignRideModalProps) {
   const [rider, setRider] = useState('');
   const [pickup, setPickup] = useState('');
   const [drop, setDrop] = useState('');
-  const [driverId, setDriverId] = useState(DRIVERS_DATA[0].id);
+  const [driverId, setDriverId] = useState(DRIVERS_DATA[0]?.id ?? '');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -81,11 +81,15 @@ export function AssignRideModal({ isOpen, onClose }: AssignRideModalProps) {
             onChange={(e) => setDriverId(e.target.value)}
             className="h-10 w-full rounded-xl border border-subtle bg-obsidian-900 px-3 text-sm text-white outline-none focus:border-violet-500/60"
           >
-            {DRIVERS_DATA.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name} — {d.vehicleType} ({d.plateNumber})
-              </option>
-            ))}
+            {DRIVERS_DATA.length === 0 ? (
+              <option value="">No drivers available yet</option>
+            ) : (
+              DRIVERS_DATA.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name} — {d.vehicleType} ({d.plateNumber})
+                </option>
+              ))
+            )}
           </select>
         </div>
 

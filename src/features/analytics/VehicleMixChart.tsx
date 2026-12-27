@@ -9,6 +9,11 @@ export function VehicleMixChart() {
       </h2>
       <p className="mb-4 text-xs text-slate-400">Share of completed rides today</p>
 
+      {VEHICLE_MIX_DATA.length === 0 ? (
+        <div className="flex h-56 w-full items-center justify-center rounded-xl border border-dashed border-subtle text-center text-xs text-slate-400">
+          No vehicle mix data yet.
+        </div>
+      ) : (
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -40,6 +45,7 @@ export function VehicleMixChart() {
           </PieChart>
         </ResponsiveContainer>
       </div>
+      )}
 
       <div className="mt-2 flex flex-wrap justify-center gap-4">
         {VEHICLE_MIX_DATA.map((item) => (

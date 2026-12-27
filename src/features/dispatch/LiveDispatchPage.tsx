@@ -11,7 +11,9 @@ interface LiveDispatchPageProps {
 }
 
 export function LiveDispatchPage({ onOpenAssignRide }: LiveDispatchPageProps) {
-  const [selectedRide, setSelectedRide] = useState<LiveRide>(LIVE_RIDES[0]);
+  const [selectedRide, setSelectedRide] = useState<LiveRide | null>(
+    LIVE_RIDES[0] ?? null
+  );
 
   return (
     <div>
@@ -34,7 +36,7 @@ export function LiveDispatchPage({ onOpenAssignRide }: LiveDispatchPageProps) {
         <div className="xl:col-span-5">
           <DispatchQueueList
             rides={LIVE_RIDES}
-            selectedRideId={selectedRide.id}
+            selectedRideId={selectedRide?.id ?? null}
             onSelectRide={setSelectedRide}
           />
         </div>

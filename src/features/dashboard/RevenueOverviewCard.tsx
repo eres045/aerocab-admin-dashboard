@@ -1,4 +1,4 @@
-import { ArrowUp, BarChart3 } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -37,15 +37,22 @@ export function RevenueOverviewCard({
 
       <div className="mb-3 flex flex-wrap items-baseline gap-2.5">
         <span className="text-2xl font-bold tracking-tight text-white">
-          ₹6,80,420
+          ₹0
         </span>
-        <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-400">
-          <ArrowUp className="h-3 w-3" />
-          14.1%
+        <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-400">
+          0.0%
           <span className="ml-1 font-normal text-slate-400">vs yesterday</span>
         </span>
       </div>
 
+      {data.length === 0 ? (
+        <div className="flex h-[205px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-subtle text-center">
+          <p className="text-sm font-medium text-white">No revenue data yet</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Revenue chart will render once ride transactions arrive.
+          </p>
+        </div>
+      ) : (
       <div className="h-[205px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 20, left: -24, bottom: 0 }}>
@@ -92,6 +99,7 @@ export function RevenueOverviewCard({
           </AreaChart>
         </ResponsiveContainer>
       </div>
+      )}
     </div>
   );
 }

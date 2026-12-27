@@ -31,7 +31,9 @@ export function DashboardPage({
   onOpenAddVehicle,
 }: DashboardPageProps) {
   const [selectedRange, setSelectedRange] = useState('Last 24 hours');
-  const [selectedRide, setSelectedRide] = useState<LiveRide>(LIVE_RIDES[0]);
+  const [selectedRide, setSelectedRide] = useState<LiveRide | null>(
+    LIVE_RIDES[0] ?? null
+  );
 
   const metrics = KPI_METRICS_BY_RANGE[selectedRange] ?? KPI_METRICS_BY_RANGE['Last 24 hours'];
 
@@ -73,7 +75,7 @@ export function DashboardPage({
         <div className="xl:col-span-7">
           <LiveRidesCard
             rides={filteredLiveRides}
-            selectedRideId={selectedRide.id}
+            selectedRideId={selectedRide?.id ?? null}
             onSelectRide={setSelectedRide}
             onViewAll={() => onNavigate('dispatch')}
           />

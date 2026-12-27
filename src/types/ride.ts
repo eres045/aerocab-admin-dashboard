@@ -14,8 +14,8 @@ export interface LiveRide {
   eta: string;
   vehicleType: 'Cab' | 'Auto' | 'Bike';
   fare: number;
-  mapX: number;
-  mapY: number;
+  lat?: number;
+  lng?: number;
 }
 
 export interface Booking {
