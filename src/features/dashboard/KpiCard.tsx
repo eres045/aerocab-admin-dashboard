@@ -37,22 +37,25 @@ export function KpiCard({ metric }: KpiCardProps) {
   const Icon = ICON_MAP[metric.icon];
 
   return (
-    <div className="glass-card-hover flex items-center justify-between gap-2 p-4 sm:p-5">
-      <div className="flex min-w-0 items-center gap-3.5">
+    <div className="glass-card-hover flex flex-col justify-between gap-2.5 p-4">
+      <div className="flex items-center gap-2.5">
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${accent.iconBg}`}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${accent.iconBg}`}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-[18px] w-[18px]" />
         </div>
+        <p className="whitespace-nowrap text-[13px] font-medium text-slate-300">
+          {metric.title}
+        </p>
+      </div>
+
+      <div className="flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-slate-400">
-            {metric.title}
-          </p>
-          <p className="mt-0.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <p className="whitespace-nowrap text-[22px] font-bold leading-none tracking-tight text-white">
             {metric.value}
           </p>
           <div
-            className={`mt-1 inline-flex items-center gap-0.5 text-[11px] font-semibold ${
+            className={`mt-1.5 inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold ${
               metric.isPositive ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
@@ -64,13 +67,13 @@ export function KpiCard({ metric }: KpiCardProps) {
             <span>{metric.delta}</span>
           </div>
         </div>
-      </div>
 
-      <KpiSparkline
-        data={metric.sparkline}
-        color={accent.stroke}
-        gradientId={`spark-${metric.id}`}
-      />
+        <KpiSparkline
+          data={metric.sparkline}
+          color={accent.stroke}
+          gradientId={`spark-${metric.id}`}
+        />
+      </div>
     </div>
   );
 }

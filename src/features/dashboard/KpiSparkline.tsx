@@ -10,7 +10,7 @@ export function KpiSparkline({ data, color, gradientId }: KpiSparklineProps) {
   const chartData = data.map((value, idx) => ({ idx, value }));
 
   return (
-    <div className="h-14 w-24 shrink-0 sm:w-28">
+    <div className="h-11 w-20 shrink-0 sm:w-[86px]">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={chartData} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
           <defs>

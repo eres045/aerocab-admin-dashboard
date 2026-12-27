@@ -20,7 +20,7 @@ export function RevenueOverviewCard({
   onViewDetails,
 }: RevenueOverviewCardProps) {
   return (
-    <div className="glass-card flex flex-col p-5">
+    <div className="glass-card flex h-full flex-col p-5">
       <CardHeader
         title="Revenue Overview"
         icon={
@@ -43,7 +43,7 @@ export function RevenueOverviewCard({
         </span>
       </div>
 
-      <div className="h-[180px] w-full flex-1">
+      <div className="h-[205px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
             <defs>

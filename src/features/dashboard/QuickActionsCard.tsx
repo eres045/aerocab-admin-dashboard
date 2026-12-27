@@ -39,7 +39,7 @@ export function QuickActionsCard({
   ];
 
   return (
-    <div className="glass-card flex flex-col p-5">
+    <div className="glass-card flex h-full flex-col p-5">
       <CardHeader
         title="Quick Actions"
         icon={

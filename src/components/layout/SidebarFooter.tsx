@@ -12,7 +12,7 @@ export function SidebarFooter({ onLogout }: SidebarFooterProps) {
         <Avatar initials="A" gradient="from-slate-600 to-slate-700" size="md" />
         <div className="min-w-0">
           <div className="truncate text-xs font-semibold text-white">Admin</div>
-          <div className="truncate text-[11px] text-slate-400">
+          <div className="whitespace-nowrap text-[10.5px] text-slate-400">
             admin@aerocab.app
           </div>
         </div>

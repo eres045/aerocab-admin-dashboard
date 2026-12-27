@@ -13,7 +13,7 @@ export function RecentBookingsCard({
   onViewAll,
 }: RecentBookingsCardProps) {
   return (
-    <div className="glass-card p-5">
+    <div className="glass-card flex h-full flex-col p-5">
       <CardHeader
         title="Recent Bookings"
         icon={

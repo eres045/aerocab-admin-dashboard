@@ -6,14 +6,14 @@ interface SidebarPromoCardProps {
 
 export function SidebarPromoCard({ onViewReports }: SidebarPromoCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-violet-500/20 bg-gradient-to-br from-[#231b46] via-[#16132b] to-[#0f0f1a] p-4">
+    <div className="relative overflow-hidden rounded-2xl border border-violet-500/20 bg-gradient-to-br from-[#231b46] via-[#16132b] to-[#0f0f1a] p-3.5">
       <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-violet-500/25 blur-2xl" />
-      <p className="relative z-10 text-sm font-semibold leading-snug text-white">
+      <p className="relative z-10 text-xs font-semibold leading-snug text-white">
         Smarter Rides.
         <br />
         <span className="text-slate-300">A Smoother City.</span>
       </p>
-      <div className="relative my-3 h-20 overflow-hidden rounded-xl border border-white/5 bg-obsidian-950/60">
+      <div className="relative my-2.5 h-16 overflow-hidden rounded-xl border border-white/5 bg-obsidian-950/60">
         <img
           src="/images/hero-sedan.png"
           alt="AeroCab Fleet"

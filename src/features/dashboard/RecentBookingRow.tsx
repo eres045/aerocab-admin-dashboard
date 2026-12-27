@@ -15,23 +15,21 @@ export function RecentBookingRow({ booking }: RecentBookingRowProps) {
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-white">{booking.id}</span>
-            <span className="hidden truncate text-[11px] text-slate-400 xl:inline">
-              {booking.pickup} → {booking.drop}
+            <span className="whitespace-nowrap text-xs font-semibold text-white">
+              {booking.id}
             </span>
+            <span className="text-[10.5px] text-slate-500">{booking.timeAgo}</span>
           </div>
-          <div className="truncate text-[10.5px] text-slate-500">
-            {booking.timeAgo}
-            <span className="xl:hidden">
-              {' '}
-              • {booking.pickup} → {booking.drop}
-            </span>
+          <div className="truncate text-[11px] text-slate-400">
+            {booking.pickup} → {booking.drop}
           </div>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
-        <span className="text-xs font-bold text-white">₹{booking.fare}</span>
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="whitespace-nowrap text-xs font-bold text-white">
+          ₹{booking.fare}
+        </span>
         <StatusBadge status={booking.status} />
       </div>
     </div>

@@ -56,11 +56,11 @@ export function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[236px] shrink-0 flex-col border-r border-subtle bg-obsidian-900/95 px-3.5 py-5 backdrop-blur-xl transition-transform duration-250 ease-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[236px] shrink-0 flex-col border-r border-subtle bg-obsidian-900/95 px-3.5 py-4 backdrop-blur-xl transition-transform duration-250 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="mb-7 flex items-center justify-between">
+        <div className="mb-5 flex items-center justify-between">
           <BrandLogo />
           <button
             type="button"
