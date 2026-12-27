@@ -8,6 +8,7 @@ interface DashboardLayoutProps {
   onSelectPage: (page: NavPageId) => void;
   searchQuery: string;
   onSearchChange: (val: string) => void;
+  onOpenPalette: () => void;
   children: ReactNode;
 }
 
@@ -16,6 +17,7 @@ export function DashboardLayout({
   onSelectPage,
   searchQuery,
   onSearchChange,
+  onOpenPalette,
   children,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,6 +37,7 @@ export function DashboardLayout({
           onSearchChange={onSearchChange}
           onOpenMobileMenu={() => setSidebarOpen(true)}
           onNavigate={onSelectPage}
+          onOpenPalette={onOpenPalette}
         />
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">

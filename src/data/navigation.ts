@@ -8,6 +8,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'users', label: 'Users', icon: 'user' },
   { id: 'vehicles', label: 'Vehicles', icon: 'car' },
   { id: 'payments', label: 'Payments', icon: 'card' },
+  { id: 'promos', label: 'Promos', icon: 'tag' },
+  { id: 'support', label: 'Support', icon: 'support' },
   { id: 'analytics', label: 'Analytics', icon: 'chart' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];

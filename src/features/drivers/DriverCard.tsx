@@ -5,11 +5,15 @@ import { Driver } from '../../types/driver';
 
 interface DriverCardProps {
   driver: Driver;
+  onSelect?: (driver: Driver) => void;
 }
 
-export function DriverCard({ driver }: DriverCardProps) {
+export function DriverCard({ driver, onSelect }: DriverCardProps) {
   return (
-    <div className="glass-card-hover p-5">
+    <div
+      onClick={() => onSelect?.(driver)}
+      className="glass-card-hover cursor-pointer p-5"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Avatar initials={driver.initials} gradient={driver.avatarColor} size="lg" />

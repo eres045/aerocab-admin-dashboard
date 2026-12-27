@@ -3,9 +3,10 @@ import { Booking } from '../../types/ride';
 
 interface BookingsTableProps {
   bookings: Booking[];
+  onSelectBooking?: (booking: Booking) => void;
 }
 
-export function BookingsTable({ bookings }: BookingsTableProps) {
+export function BookingsTable({ bookings, onSelectBooking }: BookingsTableProps) {
   return (
     <div className="glass-card overflow-hidden">
       <div className="overflow-x-auto">
@@ -33,7 +34,8 @@ export function BookingsTable({ bookings }: BookingsTableProps) {
             bookings.map((b) => (
               <tr
                 key={b.id}
-                className="transition-colors hover:bg-white/[0.03]"
+                onClick={() => onSelectBooking?.(b)}
+                className="cursor-pointer transition-colors hover:bg-white/[0.03]"
               >
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-white">{b.id}</div>

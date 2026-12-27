@@ -1,8 +1,10 @@
 import { UserPlus } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { DRIVERS_DATA } from '../../data/drivers';
+import { Driver } from '../../types/driver';
 import { DriverCard } from './DriverCard';
+import { DriverDetailDrawer } from './DriverDetailDrawer';
 import { DriverStatsBar } from './DriverStatsBar';
 
 interface DriversPageProps {
@@ -11,6 +13,8 @@ interface DriversPageProps {
 }
 
 export function DriversPage({ searchQuery, onOpenAddDriver }: DriversPageProps) {
+  const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return DRIVERS_DATA;
@@ -56,10 +60,19 @@ export function DriversPage({ searchQuery, onOpenAddDriver }: DriversPageProps) 
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((driver) => (
-            <DriverCard key={driver.id} driver={driver} />
+            <DriverCard
+              key={driver.id}
+              driver={driver}
+              onSelect={setSelectedDriver}
+            />
           ))}
         </div>
       )}
+
+      <DriverDetailDrawer
+        driver={selectedDriver}
+        onClose={() => setSelectedDriver(null)}
+      />
     </div>
   );
 }

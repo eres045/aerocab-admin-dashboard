@@ -5,9 +5,10 @@ import { PlatformUser } from '../../types/user';
 
 interface UsersTableProps {
   users: PlatformUser[];
+  onSelectUser?: (user: PlatformUser) => void;
 }
 
-export function UsersTable({ users }: UsersTableProps) {
+export function UsersTable({ users, onSelectUser }: UsersTableProps) {
   return (
     <div className="glass-card overflow-hidden">
       <div className="overflow-x-auto">
@@ -32,7 +33,11 @@ export function UsersTable({ users }: UsersTableProps) {
               </tr>
             ) : (
             users.map((u) => (
-              <tr key={u.id} className="transition-colors hover:bg-white/[0.03]">
+              <tr
+                key={u.id}
+                onClick={() => onSelectUser?.(u)}
+                className="cursor-pointer transition-colors hover:bg-white/[0.03]"
+              >
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
                     <Avatar initials={u.initials} gradient={u.avatarColor} size="sm" />

@@ -6,6 +6,8 @@ export type NavPageId =
   | 'users'
   | 'vehicles'
   | 'payments'
+  | 'promos'
+  | 'support'
   | 'analytics'
   | 'settings';
 
