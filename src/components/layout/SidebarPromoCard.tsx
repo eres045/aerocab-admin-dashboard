@@ -17,7 +17,7 @@ export function SidebarPromoCard({ onViewReports }: SidebarPromoCardProps) {
         <img
           src="/images/hero-sedan.png"
           alt="AeroCab Fleet"
-          className="h-full w-full object-cover object-bottom opacity-90"
+          className="h-full w-full object-cover object-[50%_74%] opacity-95"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#16132b]/80 via-transparent to-transparent" />
       </div>
