@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
@@ -22,6 +23,7 @@ export default {
       },
       boxShadow: {
         card: '0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
+        'card-light': '0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04)',
         'glow-purple': '0 0 28px rgba(109, 74, 255, 0.28)',
         'glow-green': '0 0 18px rgba(16, 185, 129, 0.3)',
       },

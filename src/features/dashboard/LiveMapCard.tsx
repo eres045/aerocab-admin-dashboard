@@ -1,6 +1,7 @@
 import { Car, LocateFixed, Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '../../components/ui/Avatar';
+import { useTheme } from '../../context/ThemeContext';
 import { LiveRide } from '../../types/ride';
 
 interface LiveMapCardProps {
@@ -17,10 +18,14 @@ export function LiveMapCard({
   className = '',
 }: LiveMapCardProps) {
   const [zoom, setZoom] = useState(1);
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   return (
     <div
-      className={`glass-card relative min-h-[296px] overflow-hidden border-white/[0.08] bg-[#0b1020] ${className}`}
+      className={`glass-card relative min-h-[296px] overflow-hidden ${
+        isDark ? 'border-white/[0.08] bg-[#0b1020]' : 'border-slate-200 bg-[#edf1fb]'
+      } ${className}`}
     >
       {/* Interactive dark vector map layer */}
       <div
@@ -35,8 +40,8 @@ export function LiveMapCard({
         >
           <defs>
             <radialGradient id="mapGlow" cx="50%" cy="55%" r="55%">
-              <stop offset="0%" stopColor="#1e2952" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#090d19" stopOpacity="1" />
+              <stop offset="0%" stopColor={isDark ? '#1e2952' : '#dbe4fa'} stopOpacity={isDark ? 0.55 : 0.9} />
+              <stop offset="100%" stopColor={isDark ? '#090d19' : '#eef2fb'} stopOpacity="1" />
             </radialGradient>
             <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="4.5" result="blur" />
@@ -50,7 +55,7 @@ export function LiveMapCard({
           <rect width="640" height="360" fill="url(#mapGlow)" />
 
           {/* Urban blocks / subtle roads */}
-          <g stroke="rgba(148, 163, 184, 0.14)" strokeWidth="1.2" fill="none">
+          <g stroke={isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(100, 116, 139, 0.22)'} strokeWidth="1.2" fill="none">
             <path d="M0 70 L640 120" />
             <path d="M0 175 L640 140" />
             <path d="M0 265 L640 230" />

@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts';
 import { CardHeader } from '../../components/ui/CardHeader';
+import { useTheme } from '../../context/ThemeContext';
 import { RevenuePoint } from '../../types/ride';
 
 interface RevenueOverviewCardProps {
@@ -19,6 +20,8 @@ export function RevenueOverviewCard({
   data,
   onViewDetails,
 }: RevenueOverviewCardProps) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   return (
     <div className="glass-card flex h-full flex-col p-5">
       <CardHeader
@@ -69,11 +72,12 @@ export function RevenueOverviewCard({
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#131320',
-                borderColor: 'rgba(255,255,255,0.12)',
+                backgroundColor: isDark ? '#131320' : '#ffffff',
+                borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#e2e5ef',
                 borderRadius: '12px',
                 fontSize: '12px',
-                color: '#fff',
+                color: isDark ? '#fff' : '#0f172a',
+                boxShadow: '0 8px 24px rgba(15,23,42,0.12)',
               }}
               formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, 'Revenue']}
             />

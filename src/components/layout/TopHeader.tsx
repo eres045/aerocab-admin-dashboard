@@ -1,6 +1,7 @@
 import { Bell, ChevronDown, Menu } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { SearchInput } from '../ui/SearchInput';
+import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface TopHeaderProps {
   searchQuery: string;
@@ -36,7 +37,9 @@ export function TopHeader({
         />
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-3.5">
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <ThemeToggle />
+
         <button
           type="button"
           onClick={onOpenNotifications}
