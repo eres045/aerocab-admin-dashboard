@@ -1,0 +1,52 @@
+import { Plus } from 'lucide-react';
+import { useMemo } from 'react';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { VEHICLES_DATA } from '../../data/vehicles';
+import { VehicleCard } from './VehicleCard';
+
+interface VehiclesPageProps {
+  searchQuery: string;
+  onOpenAddVehicle: () => void;
+}
+
+export function VehiclesPage({
+  searchQuery,
+  onOpenAddVehicle,
+}: VehiclesPageProps) {
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return VEHICLES_DATA;
+    return VEHICLES_DATA.filter(
+      (v) =>
+        v.brand.toLowerCase().includes(q) ||
+        v.model.toLowerCase().includes(q) ||
+        v.plateNumber.toLowerCase().includes(q) ||
+        v.driverName.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  return (
+    <div>
+      <PageHeader
+        title="Vehicles"
+        subtitle="Manage registered cabs, autos, and bikes along with service status."
+        action={
+          <button
+            type="button"
+            onClick={onOpenAddVehicle}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45f8] to-[#7c5cff] px-4 py-2.5 text-xs font-semibold text-white shadow-glow-purple"
+          >
+            <Plus className="h-4 w-4" />
+            Add Vehicle
+          </button>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {filtered.map((vehicle) => (
+          <VehicleCard key={vehicle.id} vehicle={vehicle} />
+        ))}
+      </div>
+    </div>
+  );
+}
