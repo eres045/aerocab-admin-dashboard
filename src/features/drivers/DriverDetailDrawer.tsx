@@ -1,5 +1,5 @@
-import { CheckCircle2, FileText, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, ExternalLink, FileText, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Avatar } from '../../components/ui/Avatar';
 import { Drawer } from '../../components/ui/Drawer';
 import { StatusBadge } from '../../components/ui/StatusBadge';
@@ -26,6 +26,20 @@ export function DriverDetailDrawer({
   const { showToast } = useToast();
   const [rejectReason, setRejectReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [docsMap, setDocsMap] = useState<
+    Record<string, { fileName: string; signedUrl: string | null }>
+  >({});
+
+  useEffect(() => {
+    if (!driver) {
+      setDocsMap({});
+      return;
+    }
+    adminApi
+      .getDriverKycDocuments(driver.id)
+      .then((res) => setDocsMap(res.documents))
+      .catch(() => setDocsMap({}));
+  }, [driver]);
 
   const handleDecision = async (decision: 'approved' | 'rejected') => {
     if (!driver) return;
@@ -102,20 +116,35 @@ export function DriverDetailDrawer({
               KYC Document Review
             </h4>
             <div className="space-y-2">
-              {KYC_DOCS.map((doc) => (
-                <div
-                  key={doc}
-                  className="flex items-center justify-between rounded-xl border border-subtle px-3.5 py-2.5"
-                >
-                  <span className="flex items-center gap-2 text-xs text-slate-200">
-                    <FileText className="h-3.5 w-3.5 text-violet-300" />
-                    {doc}
-                  </span>
-                  <span className="text-[10.5px] font-medium text-slate-400">
-                    Pending Upload
-                  </span>
-                </div>
-              ))}
+              {KYC_DOCS.map((doc) => {
+                const uploaded = docsMap[doc];
+                return (
+                  <div
+                    key={doc}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-subtle px-3.5 py-2.5"
+                  >
+                    <span className="flex min-w-0 items-center gap-2 text-xs text-slate-200">
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-violet-300" />
+                      <span className="truncate">{doc}</span>
+                    </span>
+                    {uploaded?.signedUrl ? (
+                      <a
+                        href={uploaded.signedUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-400 hover:bg-emerald-500/25"
+                      >
+                        View
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    ) : (
+                      <span className="shrink-0 text-[10.5px] font-medium text-slate-400">
+                        Pending Upload
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 

@@ -90,6 +90,15 @@ export const adminApi = {
       body: JSON.stringify({ decision, reason }),
     }),
 
+  getDriverKycDocuments: (id: string) =>
+    apiRequest<{
+      ok: boolean;
+      documents: Record<
+        string,
+        { docType: string; fileName: string; uploadedAt: string; signedUrl: string | null }
+      >;
+    }>(`/api/admin/drivers/${id}/kyc/documents`),
+
   getUsers: () =>
     apiRequest<{ ok: boolean; users: PlatformUser[] }>('/api/admin/users'),
 
